@@ -74,6 +74,11 @@ const redirect = path => {
 };
 const retired = path => path.startsWith('/blogs/hotel-visitor-car-recovery-dubai/') || ['fuel-delivery', 'tyre-assistance', 'battery-assistance', 'truck-recovery', 'passing-assistance'].some(name => path.startsWith(`/services/${name}/`));
 const retiredHtml = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Service no longer listed</title><h1>This service is no longer listed</h1><p><a href="/services/">View current recovery services</a></p></html>';
+const assetCacheControl = path => {
+  if (/^\/assets\/[^/]+\.[0-9a-f]{12}\.(?:css|js)$/.test(path)) return 'public, max-age=31536000, immutable';
+  if (/^\/assets\/service-art\/[^/]+\.webp$/.test(path) || path === '/assets/site-background-dubai-road.mp4') return 'public, max-age=86400';
+  if (/^\/assets\/[^/]+\.(?:woff2|webp|svg)$/.test(path) || path === '/flatbed.webp') return 'public, max-age=3600';
+};
 
 export default {
   async fetch(request, env) {
@@ -86,6 +91,11 @@ export default {
     const destination = redirect(path);
     if (destination) return Response.redirect(new URL(destination, url), 301);
     if (retired(path)) return new Response(retiredHtml, { status: 410, headers: { 'Content-Type': 'text/html; charset=utf-8', 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'public, max-age=0, must-revalidate' } });
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+    const cacheControl = response.ok && assetCacheControl(path);
+    if (!cacheControl) return response;
+    const headers = new Headers(response.headers);
+    headers.set('Cache-Control', cacheControl);
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 };

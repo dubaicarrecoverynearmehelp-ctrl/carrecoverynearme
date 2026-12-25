@@ -8,7 +8,6 @@
     "@fontsource-variable/instrument-sans": "5.3.0",
     "@fontsource-variable/space-grotesk": "5.3.0",
     "@radix-ui/react-slot": "1.5.0",
-    "@vercel/blob": "2.9.0",
     "class-variance-authority": "0.7.1",
     "gsap": "3.15.1",
     "leaflet": "1.9.4",
